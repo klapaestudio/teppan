@@ -84,9 +84,20 @@ Cuidado con las comas: si el JSON queda mal escrito, la carta no carga. Ante la 
 
 Cada `git push` vuelve a deployar. Para cambiar un precio, editás `menu.json` (se puede hacer desde la web de GitHub) y hacés commit.
 
+### Panel de los dueños
+
+El ícono de usuario arriba a la derecha abre `admin.html`, donde se crean y editan platos, descripciones, precios y se pausa lo que no hay. No borra platos. Para activarlo en Railway:
+
+1. En el servicio, **Variables**: agregá `ADMIN_PASSWORD` con la contraseña. El usuario es `ADMIN-TEPPAN` (se puede cambiar con `ADMIN_USER`). **No escribas la contraseña en ningún archivo del repo.**
+2. Agregá un **Volume** al servicio (por ejemplo, montado en `/data`). Sin Volume el panel no deja guardar, porque los cambios se perderían en el próximo deploy.
+
+**Importante:** desde el primer guardado, la carta que se publica es la del Volume. Los cambios a `menu.json` en GitHub dejan de verse; editá desde el panel. Para volver a usar el del repo, borrá `menu.json` del Volume. El botón "Descargar copia de la carta" sirve de respaldo.
+
+En tu PC: `ADMIN_PASSWORD=algo npm start` (en PowerShell: `$env:ADMIN_PASSWORD="algo"; npm start`). Los cambios se guardan en `data/`.
+
 ### GitHub Pages
 
-También funciona sin servidor propio: **Settings → Pages → Deploy from a branch** (`main`, carpeta `/`). `server.js` se ignora.
+También funciona sin servidor propio: **Settings → Pages → Deploy from a branch** (`main`, carpeta `/`). `server.js` se ignora, así que el panel de los dueños no funciona.
 
 ### Imagen para compartir
 

@@ -1,0 +1,20 @@
+/* Panel de los dueños (usa las variables de styles.css) */
+.admin { padding-top: 20px; }
+.admin-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.admin-head h1 { font-family: var(--font-display); font-size: 24px; }
+.admin-login { max-width: 360px; margin: 0 auto; }
+.admin-cat { margin-top: 28px; }
+.admin-cat > h2 { font-size: 18px; margin-bottom: 10px; color: var(--accent-2); }
+.admin-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; }
+.admin-item summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; cursor: pointer; }
+.admin-item summary strong { min-width: 0; }
+.admin-item summary span { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.admin-item .campos { padding: 4px 14px 4px; }
+.admin-item .check { background: var(--surface-2); }
+.admin-tamanio { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 14px; }
+.admin-tamanio .campo, .admin-tamanio .check { margin: 0; }
+.admin-pie { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
+.admin-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--border); padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); }
+.admin-barra .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-barra p { margin: 0; font-size: 14px; color: var(--muted); }
+.admin-barra p.error { color: var(--danger); }
