@@ -59,6 +59,8 @@ window.TEPPAN_CONFIG = {
 
   // Agregados para ensaladas
   categoriaAgregados: "agregados",
+  // Otras categorías de agregados (cada producto elige la suya con "admiteAgregados": "id-de-categoria").
+  categoriasAgregados: ["agregados-hamburguesas"],
   // TODO(confirmar con Teppan): ¿se pueden pedir agregados sueltos, sin ensalada?
   permitirAgregadosSueltos: false
 

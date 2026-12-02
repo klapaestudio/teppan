@@ -51,10 +51,11 @@ Cada producto tiene esta forma:
 - **Foto:** agregá `"imagen": "img/classic.jpg"` y poné la foto en la carpeta `img/`. Conviene usar formato horizontal (16:9). Las tarjetas sin foto se ven bien igual.
 - **Nombre en el mensaje:** `nombrePedido` es opcional y sirve si el nombre de la carta no alcanza solo. Por ejemplo, la ensalada "Teppan" sale en el mensaje como "Ensalada Teppan".
 - **Combinados:** cada tamaño es una `variante` con sus `piezas`, su `precio` y su `disponible`. Así se puede pausar un solo tamaño.
-- **Armar combinados:** los combinados con `"armable": true` piden elegir qué sushis van (hoy son los 4). Si le sacás `armable` a uno, solo se elige el tamaño y lo arma el sushiman.
+- **Armar combinados:** los combinados con `"armable": true` piden elegir qué sushis van (hoy solo el Combinado a elección). En los demás solo se elige la cantidad de piezas y los arma el sushiman.
 - **Sushis para combinados:** están en la lista `variedadesCombinado`, al principio de `menu.json` (sashimis, niguiris, temakis, makis, hot rolls). Cada uno tiene `tipo` (el grupo en el que aparece), `nombre`, `descripcion` y `disponible`. Además, se pueden elegir todos los rolls de la carta. Si pausás un sushi o un roll, desaparece del constructor.
-- **Lista propia por combinado:** agregale `"variedades": [...]` con los `id` permitidos. Por ejemplo, para el Combinado Veggie: `"variedades": ["amapola", "robles", "veggie"]`. Ojo: con el máximo de 10 por variedad, 3 variedades suman 30 piezas como mucho, así que el tamaño de 45 no se podría armar.
+- **Lista propia por combinado:** agregale `"variedades": [...]` con los `id` permitidos. Solo aplica a combinados armables; por ejemplo: `"variedades": ["amapola", "robles", "veggie"]`. Ojo: con el máximo de 10 por variedad, 3 variedades suman 30 piezas como mucho, así que el tamaño de 45 no se podría armar.
 - **Ensaladas:** llevan `"admiteAgregados": true`, y los agregados salen de la categoría `agregados`.
+- **Hamburguesas:** llevan `"admiteAgregados": "agregados-hamburguesas"`, y el extra (medallón de ternera) sale de esa categoría. Con `true` se usan los agregados de ensaladas; con el id de una categoría, los de esa categoría (que además se declara en `categoriasAgregados` de `config.js`).
 
 Cuidado con las comas: si el JSON queda mal escrito, la carta no carga. Ante la duda, pegalo en <https://jsonlint.com> para revisarlo.
 

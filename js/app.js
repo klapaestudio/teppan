@@ -247,7 +247,7 @@
 
   function tarjeta(p) {
     var disponible = p.disponible !== false;
-    var esAgregado = p.categoria === C.categoriaAgregados;
+    var esAgregado = T.categoriasAgregados(C).indexOf(p.categoria) > -1;
     var pedible = disponible && (!esAgregado || C.permitirAgregadosSueltos);
     var img = p.imagen ? '<img class="card-img" src="' + esc(p.imagen) + '" alt="" loading="lazy">' : "";
     var precioHtml;
@@ -271,9 +271,10 @@
       precioHtml = '<span class="precio">' + (esAgregado ? "+" : "") + $$(p.precio) + "</span>";
     }
 
+    var cat0 = idx.menu.categorias.find(function (c) { return c.id === p.categoria; });
     var boton;
     if (!disponible) boton = '<span class="badge">No disponible</span>';
-    else if (esAgregado && !C.permitirAgregadosSueltos) boton = '<span class="badge">Con ensaladas</span>';
+    else if (esAgregado && !C.permitirAgregadosSueltos) boton = '<span class="badge">' + esc((cat0 && cat0.etiquetaAgregado) || "Con ensaladas") + "</span>";
     else boton = '<button type="button" class="btn btn-primary" data-action="abrir-producto" data-id="' + esc(p.id) + '"' +
       (pedible ? "" : " disabled") + ' aria-label="' + (p.armable ? "Armar " : "Agregar ") + esc(p.nombre) + '">' +
       (p.armable ? "Armar" : "Agregar") + "</button>";
@@ -480,9 +481,10 @@
     }
 
     if (p.admiteAgregados) {
-      var ags = T.agregadosDisponibles(C, idx);
+      var ags = T.agregadosDisponibles(C, idx, p);
+      var catAg = idx.menu.categorias.find(function (c) { return c.id === (typeof p.admiteAgregados === "string" ? p.admiteAgregados : C.categoriaAgregados); });
       if (ags.length) {
-        h += '<fieldset class="bloque" style="border:0;padding:0;margin:0 0 22px"><legend class="bloque-titulo">Agregados <small>opcional</small></legend>' +
+        h += '<fieldset class="bloque" style="border:0;padding:0;margin:0 0 22px"><legend class="bloque-titulo">' + esc((catAg && catAg.tituloAgregados) || "Agregados") + ' <small>opcional</small></legend>' +
           ags.map(function (a) {
             return '<label class="check"><input type="checkbox" data-agregado="' + esc(a.id) + '"' + (prod.agregados.indexOf(a.id) > -1 ? " checked" : "") + ">" +
               "<span>" + esc(a.nombre) + '</span><span class="check-precio">+' + $$(a.precio) + "</span></label>";

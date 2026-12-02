@@ -256,9 +256,22 @@
     });
   }
 
-  function agregadosDisponibles(config, idx) {
+  // Todas las categorías que son "agregados" (no se piden sueltos): la de ensaladas y las extra.
+  function categoriasAgregados(config) {
+    return [config.categoriaAgregados].concat(config.categoriasAgregados || []);
+  }
+
+  // Categoría de agregados que admite un producto: "admiteAgregados": true → la de ensaladas;
+  // "admiteAgregados": "id-de-categoria" → esa categoría.
+  function categoriaAgregadosDe(config, p) {
+    if (!p || !p.admiteAgregados) return null;
+    return typeof p.admiteAgregados === "string" ? p.admiteAgregados : config.categoriaAgregados;
+  }
+
+  function agregadosDisponibles(config, idx, producto) {
+    var cat = producto ? categoriaAgregadosDe(config, producto) : config.categoriaAgregados;
     return idx.menu.productos.filter(function (p) {
-      return p.categoria === config.categoriaAgregados && p.disponible !== false;
+      return p.categoria === cat && p.disponible !== false;
     });
   }
 
@@ -315,7 +328,7 @@
   function resolverItem(config, idx, item) {
     var p = idx.productos[item.productoId];
     if (!p || p.disponible === false) return { valido: false, motivo: "no disponible" };
-    if (p.categoria === config.categoriaAgregados && !config.permitirAgregadosSueltos) {
+    if (categoriasAgregados(config).indexOf(p.categoria) > -1 && !config.permitirAgregadosSueltos) {
       return { valido: false, motivo: "no se puede pedir suelto" };
     }
 
@@ -347,7 +360,7 @@
     if (p.admiteAgregados && item.agregados && item.agregados.length) {
       for (var i = 0; i < item.agregados.length; i++) {
         var a = idx.productos[item.agregados[i]];
-        if (!a || a.disponible === false || a.categoria !== config.categoriaAgregados) {
+        if (!a || a.disponible === false || a.categoria !== categoriaAgregadosDe(config, p)) {
           return { valido: false, motivo: "agregado no disponible" };
         }
         extras += a.precio;
@@ -530,6 +543,7 @@
     indexarMenu: indexarMenu,
     variedadesCombo: variedadesCombo,
     agregadosDisponibles: agregadosDisponibles,
+    categoriasAgregados: categoriasAgregados,
     validarCombo: validarCombo,
     desgloseCombo: desgloseCombo,
     resolverItem: resolverItem,

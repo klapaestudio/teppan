@@ -22,10 +22,10 @@ const ar = (iso) => new Date(iso + "-03:00");
 const en = (iso) => T.ahoraEnZona(C.zonaHoraria, ar(iso));
 
 console.log("\nCarta");
-test("60 ítems (contando cada tamaño de combinado)", () => {
+test("61 ítems (contando cada tamaño de combinado)", () => {
   const n = menu.productos.reduce((a, p) => a + (p.variantes ? p.variantes.length : 1), 0);
-  assert.strictEqual(n, 60);
-  assert.strictEqual(menu.categorias.length, 11);
+  assert.strictEqual(n, 61);
+  assert.strictEqual(menu.categorias.length, 12);
 });
 test("formato de precio", () => {
   assert.strictEqual(T.formatPrecio(16000), "$16.000");
@@ -71,14 +71,15 @@ test("suma menor → error", () => assert.ok(!T.validarCombo(C, idx, { classic: 
 test("más de 10 de una variedad → error", () => assert.ok(!T.validarCombo(C, idx, { classic: 15 }, 15).ok));
 test("variedad que no es roll → error", () => assert.ok(!T.validarCombo(C, idx, { "quesadillas-pollo": 5, classic: 10 }, 15).ok));
 test("sushis de variedadesCombinado + rolls de la carta (13 + 7)", () => {
-  const vs = T.variedadesCombo(C, idx, idx.productos["combinado-teppan"]);
+  const vs = T.variedadesCombo(C, idx, idx.productos["combinado-eleccion"]);
   assert.strictEqual(vs.length, 20);
   assert.deepStrictEqual([...new Set(vs.map((v) => v.tipo))], ["Sashimis", "Niguiris", "Temakis", "Makis", "Hot rolls", "Rolls", "Gohan’s"]);
 });
-test("los 4 combinados se arman y exigen selección", () => {
+test("solo el Combinado a elección se arma; en los demás alcanza con el tamaño", () => {
   for (const id of ["combinado-teppan", "combinado-eleccion", "combinado-street", "combinado-veggie"]) {
-    assert.ok(idx.productos[id].armable, id);
-    assert.ok(!T.resolverItem(C, idx, { productoId: id, varianteId: id + "-15", cantidad: 1 }).valido, id + " sin selección");
+    const armable = id === "combinado-eleccion";
+    assert.strictEqual(!!idx.productos[id].armable, armable, id);
+    assert.strictEqual(T.resolverItem(C, idx, { productoId: id, varianteId: id + "-15", cantidad: 1 }).valido, !armable, id);
   }
 });
 test("mezcla de niguiris, temakis y rolls → ok", () =>
@@ -101,6 +102,15 @@ test("ensalada + agregados", () => {
   const l = T.resolverItem(C, idx, { productoId: "ensalada-teppan", cantidad: 2, agregados: ["agregado-langostinos", "agregado-pollo"] });
   assert.strictEqual(l.nombre, "Ensalada Teppan + Langostinos + Pollo");
   assert.strictEqual(l.total, 24000);
+});
+test("hamburguesa + medallón extra", () => {
+  const l = T.resolverItem(C, idx, { productoId: "hamburguesa-atlanta", cantidad: 2, agregados: ["agregado-medallon-ternera"] });
+  assert.strictEqual(l.nombre, "Hamburguesa Atlanta + Medallón extra de blend de ternera");
+  assert.strictEqual(l.total, 78000);
+});
+test("el medallón extra no va en una ensalada ni se pide suelto", () => {
+  assert.ok(!T.resolverItem(C, idx, { productoId: "ensalada-teppan", cantidad: 1, agregados: ["agregado-medallon-ternera"] }).valido);
+  assert.ok(!T.resolverItem(C, idx, { productoId: "agregado-medallon-ternera", cantidad: 1 }).valido);
 });
 test("agregado suelto no se puede pedir (flag en false)", () => assert.ok(!T.resolverItem(C, idx, { productoId: "agregado-pollo", cantidad: 1 }).valido));
 test("producto pausado no se puede pedir", () => {
@@ -132,7 +142,7 @@ const turno = (iso, valor) => T.buscarTurno(C, en(iso), valor);
 
 const ejemplos = {
   "1) Envío + efectivo con vuelto (ejemplo del brief)": pedido([
-    { productoId: "combinado-teppan", varianteId: "combinado-teppan-30", cantidad: 1, seleccion: { "niguiri-teppan": 10, "sashimi-salmon": 10, "hot-pink-boom": 5, "maki-crazy": 5 } },
+    { productoId: "combinado-teppan", varianteId: "combinado-teppan-30", cantidad: 1 },
     { productoId: "combinado-eleccion", varianteId: "combinado-eleccion-15", cantidad: 1, seleccion: { classic: 5, passion: 5, crunch: 5 } },
     { productoId: "quesadillas-pollo", cantidad: 2, aclaracion: "sin bacon en una" },
     { productoId: "ensalada-teppan", cantidad: 1, agregados: ["agregado-langostinos"] }
@@ -168,7 +178,6 @@ console.log("\nMensajes");
 test("el ejemplo 1 coincide con el formato del brief", () => {
   const m = T.construirMensaje(C, ejemplos["1) Envío + efectivo con vuelto (ejemplo del brief)"]);
   assert.ok(m.includes("• 1x Combinado Teppan 30 pzs — $52.000"));
-  assert.ok(m.includes("    - Niguiri Teppan x10, Sashimi de salmón x10, Pink Boom x5, Maki Crazy x5"));
   assert.ok(m.includes("    - Classic x5, Passion x5, Crunch x5"));
   assert.ok(m.includes("• 1x Ensalada Teppan + Langostinos — $9.000"));
   assert.ok(m.includes("*TOTAL: $127.000* (+ envío)"));
