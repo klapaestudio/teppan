@@ -22,10 +22,10 @@ const ar = (iso) => new Date(iso + "-03:00");
 const en = (iso) => T.ahoraEnZona(C.zonaHoraria, ar(iso));
 
 console.log("\nCarta");
-test("36 ítems (contando cada tamaño de combinado)", () => {
+test("60 ítems (contando cada tamaño de combinado)", () => {
   const n = menu.productos.reduce((a, p) => a + (p.variantes ? p.variantes.length : 1), 0);
-  assert.strictEqual(n, 36);
-  assert.strictEqual(menu.categorias.length, 7);
+  assert.strictEqual(n, 60);
+  assert.strictEqual(menu.categorias.length, 11);
 });
 test("formato de precio", () => {
   assert.strictEqual(T.formatPrecio(16000), "$16.000");
@@ -73,7 +73,7 @@ test("variedad que no es roll → error", () => assert.ok(!T.validarCombo(C, idx
 test("sushis de variedadesCombinado + rolls de la carta (13 + 7)", () => {
   const vs = T.variedadesCombo(C, idx, idx.productos["combinado-teppan"]);
   assert.strictEqual(vs.length, 20);
-  assert.deepStrictEqual([...new Set(vs.map((v) => v.tipo))], ["Sashimis", "Niguiris", "Temakis", "Makis", "Hot rolls", "Rolls"]);
+  assert.deepStrictEqual([...new Set(vs.map((v) => v.tipo))], ["Sashimis", "Niguiris", "Temakis", "Makis", "Hot rolls", "Rolls", "Gohan’s"]);
 });
 test("los 4 combinados se arman y exigen selección", () => {
   for (const id of ["combinado-teppan", "combinado-eleccion", "combinado-street", "combinado-veggie"]) {
@@ -111,7 +111,7 @@ test("producto pausado no se puede pedir", () => {
 test("envío con costo configurado se suma al total", () => {
   const ls = [T.resolverItem(C, idx, { productoId: "classic", cantidad: 1 })];
   const t = T.calcularTotales({ ...C, costoEnvio: 2500 }, ls, "envio");
-  assert.strictEqual(t.total, 20500);
+  assert.strictEqual(t.total, 22500);
   assert.ok(!t.envioAConfirmar);
 });
 
@@ -139,7 +139,7 @@ const ejemplos = {
   ], {
     modalidad: "envio",
     direccion: { calle: "San Martín 1234", barrio: "Centro", piso: "2 B", referencias: "entre Mendoza y Corrientes", ubicacion: "https://maps.google.com/?q=-32.41,-63.24" },
-    pago: { metodo: "Efectivo", pagoJusto: false, montoEfectivo: 120000 },
+    pago: { metodo: "Efectivo", pagoJusto: false, montoEfectivo: 150000 },
     comentarios: "Tocar timbre 2B"
   }),
   "2) Retiro en el local + transferencia": pedido([
@@ -167,12 +167,12 @@ const ejemplos = {
 console.log("\nMensajes");
 test("el ejemplo 1 coincide con el formato del brief", () => {
   const m = T.construirMensaje(C, ejemplos["1) Envío + efectivo con vuelto (ejemplo del brief)"]);
-  assert.ok(m.includes("• 1x Combinado Teppan 30 pzs — $41.000"));
+  assert.ok(m.includes("• 1x Combinado Teppan 30 pzs — $52.000"));
   assert.ok(m.includes("    - Niguiri Teppan x10, Sashimi de salmón x10, Pink Boom x5, Maki Crazy x5"));
   assert.ok(m.includes("    - Classic x5, Passion x5, Crunch x5"));
   assert.ok(m.includes("• 1x Ensalada Teppan + Langostinos — $9.000"));
-  assert.ok(m.includes("*TOTAL: $108.500* (+ envío)"));
-  assert.ok(m.includes("abona con $120.000 (vuelto $11.500)"));
+  assert.ok(m.includes("*TOTAL: $127.000* (+ envío)"));
+  assert.ok(m.includes("abona con $150.000 (vuelto $23.000)"));
 });
 test("retiro: sin dirección ni línea de envío", () => {
   const m = T.construirMensaje(C, ejemplos["2) Retiro en el local + transferencia"]);

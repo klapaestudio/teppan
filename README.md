@@ -47,6 +47,7 @@ Cada producto tiene esta forma:
 - **Cambiar un precio:** editá `precio`. Va en pesos, sin puntos ni signo `$` (`18000`, no `"$18.000"`).
 - **Pausar un producto** (por ejemplo, porque no hay stock): poné `"disponible": false`. Se sigue viendo en la carta como "No disponible", pero no se puede pedir. Para volver a ofrecerlo, ponelo en `true`.
 - **Agregar un producto:** copiá uno de la misma categoría y cambiale el `id`. El `id` tiene que ser único, en minúsculas y sin espacios.
+- **Subtítulo y nota de categoría:** cada categoría de `categorias` puede llevar `"subtitulo"` (bajo el título) y `"nota"` (por ejemplo, qué incluye).
 - **Foto:** agregá `"imagen": "img/classic.jpg"` y poné la foto en la carpeta `img/`. Conviene usar formato horizontal (16:9). Las tarjetas sin foto se ven bien igual.
 - **Nombre en el mensaje:** `nombrePedido` es opcional y sirve si el nombre de la carta no alcanza solo. Por ejemplo, la ensalada "Teppan" sale en el mensaje como "Ensalada Teppan".
 - **Combinados:** cada tamaño es una `variante` con sus `piezas`, su `precio` y su `disponible`. Así se puede pausar un solo tamaño.

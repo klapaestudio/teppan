@@ -222,26 +222,34 @@
     return { menu: menu, productos: productos, variantes: variantes, variedades: variedades };
   }
 
+  // "categoriaVariedades" puede ser un id o una lista de ids (ej. rolls y gohans).
+  function categoriasVariedades(config) {
+    var c = config.combinadoEleccion.categoriaVariedades;
+    return Array.isArray(c) ? c : [c];
+  }
+
   // Busca una variedad elegible para combinados: de "variedadesCombinado" o un roll de la carta.
   function buscarVariedad(config, idx, id) {
     if (idx.variedades[id]) return idx.variedades[id];
     var p = idx.productos[id];
-    if (p && p.categoria === config.combinadoEleccion.categoriaVariedades) return p;
+    if (p && categoriasVariedades(config).indexOf(p.categoria) > -1) return p;
     return null;
   }
 
   // Variedades disponibles para armar un combinado: las de "variedadesCombinado" más los rolls de la carta.
   // Si el combinado tiene "variedades": [ids], se limita a esas.
   function variedadesCombo(config, idx, combinado) {
-    var cat = config.combinadoEleccion.categoriaVariedades;
-    var catNombre = (idx.menu.categorias.find(function (c) { return c.id === cat; }) || {}).nombre || cat;
-    var todas = (idx.menu.variedadesCombinado || []).concat(
-      idx.menu.productos
-        .filter(function (p) { return p.categoria === cat; })
-        .map(function (p) {
-          return { id: p.id, tipo: catNombre, nombre: p.nombre, descripcion: p.descripcion, disponible: p.disponible };
-        })
-    );
+    var todas = (idx.menu.variedadesCombinado || []);
+    categoriasVariedades(config).forEach(function (cat) {
+      var catNombre = (idx.menu.categorias.find(function (c) { return c.id === cat; }) || {}).nombre || cat;
+      todas = todas.concat(
+        idx.menu.productos
+          .filter(function (p) { return p.categoria === cat; })
+          .map(function (p) {
+            return { id: p.id, tipo: catNombre, nombre: p.nombre, descripcion: p.descripcion, disponible: p.disponible };
+          })
+      );
+    });
     var permitidas = combinado && Array.isArray(combinado.variedades) ? combinado.variedades : null;
     return todas.filter(function (v) {
       return v.disponible !== false && (!permitidas || permitidas.indexOf(v.id) > -1);

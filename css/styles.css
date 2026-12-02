@@ -101,6 +101,7 @@ main { outline: none; }
 .seccion { padding-top: 24px; scroll-margin-top: calc(var(--cats-h) + 8px); }
 .seccion-titulo { font-family: var(--font-display); font-weight: 800; font-size: 26px; letter-spacing: -0.01em; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
 .seccion-titulo::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--accent-2); flex: none; }
+.seccion-sub { color: var(--muted); font-size: 15px; font-style: italic; margin: -2px 0 6px; }
 .seccion-nota { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
 .cards { display: grid; gap: 12px; margin-top: 12px; }
 

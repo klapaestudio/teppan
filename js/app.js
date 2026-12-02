@@ -150,8 +150,10 @@
       if (c.id === C.categoriaAgregados && !C.permitirAgregadosSueltos) {
         nota = '<p class="seccion-nota">Se suman a cualquier ensalada desde la ensalada misma.</p>';
       }
+      if (c.nota) nota += '<p class="seccion-nota">' + esc(c.nota) + "</p>";
+      var sub = c.subtitulo ? '<p class="seccion-sub">' + esc(c.subtitulo) + "</p>" : "";
       return '<section class="seccion" id="cat-' + esc(c.id) + '" aria-labelledby="h-' + esc(c.id) + '">' +
-        '<h2 class="seccion-titulo" id="h-' + esc(c.id) + '">' + esc(c.nombre) + "</h2>" + nota +
+        '<h2 class="seccion-titulo" id="h-' + esc(c.id) + '">' + esc(c.nombre) + "</h2>" + sub + nota +
         '<div class="cards">' + prods.map(tarjeta).join("") + "</div></section>";
     }).join("");
 
