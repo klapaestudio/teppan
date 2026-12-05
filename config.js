@@ -51,7 +51,7 @@ window.TEPPAN_CONFIG = {
 
   // Combinado a elección (constructor de piezas)
   combinadoEleccion: {
-    categoriaVariedades: ["rolls", "gohans"], // categorías de las que salen las variedades elegibles (id o lista)
+    categoriaVariedades: ["rolls", "rolls-especiales", "rolls-veggie", "rolls-nuevos", "gohans"], // categorías de las que salen las variedades elegibles (id o lista)
     paso: 5, // el stepper sube/baja de a 5 piezas
     minPorVariedad: 5,
     maxPorVariedad: 10

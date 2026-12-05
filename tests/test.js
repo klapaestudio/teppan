@@ -22,10 +22,10 @@ const ar = (iso) => new Date(iso + "-03:00");
 const en = (iso) => T.ahoraEnZona(C.zonaHoraria, ar(iso));
 
 console.log("\nCarta");
-test("61 ítems (contando cada tamaño de combinado)", () => {
+test("89 ítems (contando cada tamaño de combinado)", () => {
   const n = menu.productos.reduce((a, p) => a + (p.variantes ? p.variantes.length : 1), 0);
-  assert.strictEqual(n, 61);
-  assert.strictEqual(menu.categorias.length, 12);
+  assert.strictEqual(n, 89);
+  assert.strictEqual(menu.categorias.length, 15);
 });
 test("formato de precio", () => {
   assert.strictEqual(T.formatPrecio(16000), "$16.000");
@@ -70,10 +70,10 @@ test("suma exacta y entre 5 y 10 por variedad → ok", () => assert.ok(T.validar
 test("suma menor → error", () => assert.ok(!T.validarCombo(C, idx, { classic: 10 }, 15).ok));
 test("más de 10 de una variedad → error", () => assert.ok(!T.validarCombo(C, idx, { classic: 15 }, 15).ok));
 test("variedad que no es roll → error", () => assert.ok(!T.validarCombo(C, idx, { "quesadillas-pollo": 5, classic: 10 }, 15).ok));
-test("sushis de variedadesCombinado + rolls de la carta (13 + 7)", () => {
+test("sushis de variedadesCombinado + rolls de la carta (13 + 35)", () => {
   const vs = T.variedadesCombo(C, idx, idx.productos["combinado-eleccion"]);
-  assert.strictEqual(vs.length, 20);
-  assert.deepStrictEqual([...new Set(vs.map((v) => v.tipo))], ["Sashimis", "Niguiris", "Temakis", "Makis", "Hot rolls", "Rolls", "Gohan’s"]);
+  assert.strictEqual(vs.length, 48);
+  assert.deepStrictEqual([...new Set(vs.map((v) => v.tipo))], ["Sashimis", "Niguiris", "Temakis", "Makis", "Hot rolls", "Traditional Rolls", "Especial Rolls", "Veggie Rolls", "Nuevas creaciones", "Gohan’s"]);
 });
 test("solo el Combinado a elección se arma; en los demás alcanza con el tamaño", () => {
   for (const id of ["combinado-teppan", "combinado-eleccion", "combinado-street", "combinado-veggie"]) {
