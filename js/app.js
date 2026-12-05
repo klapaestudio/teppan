@@ -140,22 +140,28 @@
       return idx.menu.productos.some(function (p) { return p.categoria === c.id && T.tieneNombre(p); });
     });
 
-    $("cats-list").innerHTML = cats.map(function (c, i) {
-      return '<li><button type="button" class="cat-btn" data-target="cat-' + esc(c.id) + '"' +
-        (i === 0 ? ' aria-current="true"' : "") + ">" + esc(c.nombre) + "</button></li>";
+    // Las categorías seguidas con el mismo "grupo" (los rolls) van bajo una sola pestaña y un solo título.
+    var bloques = [];
+    cats.forEach(function (c) {
+      var ultimo = bloques[bloques.length - 1];
+      if (c.grupo && ultimo && ultimo[0].grupo === c.grupo) ultimo.push(c);
+      else bloques.push([c]);
+    });
+
+    $("cats-list").innerHTML = bloques.map(function (b, i) {
+      return '<li><button type="button" class="cat-btn" data-target="cat-' + esc(b[0].id) + '"' +
+        (i === 0 ? ' aria-current="true"' : "") + ">" + esc(b[0].grupo || b[0].nombre) + "</button></li>";
     }).join("");
 
-    $("secciones").innerHTML = cats.map(function (c) {
-      var prods = idx.menu.productos.filter(function (p) { return p.categoria === c.id && T.tieneNombre(p); });
-      var nota = "";
-      if (c.id === C.categoriaAgregados && !C.permitirAgregadosSueltos) {
-        nota = '<p class="seccion-nota">Se suman a cualquier ensalada desde la ensalada misma.</p>';
-      }
-      if (c.nota) nota += '<p class="seccion-nota">' + esc(c.nota) + "</p>";
-      var sub = c.subtitulo ? '<p class="seccion-sub">' + esc(c.subtitulo) + "</p>" : "";
+    $("secciones").innerHTML = bloques.map(function (b) {
+      var c = b[0];
+      var cuerpo = c.grupo
+        ? b.map(function (x) {
+            return '<div class="subgrupo"><h3 class="subgrupo-titulo">' + esc(x.nombre) + "</h3>" + encabezado(x) + tarjetas(x) + "</div>";
+          }).join("")
+        : encabezado(c) + tarjetas(c);
       return '<section class="seccion" id="cat-' + esc(c.id) + '" aria-labelledby="h-' + esc(c.id) + '">' +
-        '<h2 class="seccion-titulo" id="h-' + esc(c.id) + '">' + esc(c.nombre) + "</h2>" + sub + nota +
-        '<div class="cards">' + prods.map(tarjeta).join("") + "</div></section>";
+        '<h2 class="seccion-titulo" id="h-' + esc(c.id) + '">' + esc(c.grupo || c.nombre) + "</h2>" + cuerpo + "</section>";
     }).join("");
 
     $("cats-list").addEventListener("click", function (e) {
@@ -165,8 +171,23 @@
       if (sec) sec.scrollIntoView({ block: "start" });
       marcarCategoria(b.dataset.target);
     });
-    observarCategorias(cats);
+    observarCategorias(bloques.map(function (b) { return b[0]; }));
     iniciarBuscador();
+  }
+
+  function encabezado(c) {
+    var nota = "";
+    if (c.id === C.categoriaAgregados && !C.permitirAgregadosSueltos) {
+      nota = '<p class="seccion-nota">Se suman a cualquier ensalada desde la ensalada misma.</p>';
+    }
+    if (c.nota) nota += '<p class="seccion-nota">' + esc(c.nota) + "</p>";
+    var sub = c.subtitulo ? '<p class="seccion-sub">' + esc(c.subtitulo) + "</p>" : "";
+    return sub + nota;
+  }
+
+  function tarjetas(c) {
+    var prods = idx.menu.productos.filter(function (p) { return p.categoria === c.id && T.tieneNombre(p); });
+    return '<div class="cards">' + prods.map(tarjeta).join("") + "</div>";
   }
 
   // ---------- Buscador ----------
@@ -203,6 +224,7 @@
         if (coincide) visibles++;
       });
       sec.hidden = visibles === 0;
+      sec.querySelectorAll(".subgrupo").forEach(function (g) { g.hidden = !g.querySelector(".card:not([hidden])"); });
       total += visibles;
     });
 
@@ -282,7 +304,7 @@
       (p.armable ? "Armar" : "Agregar") + "</button>";
 
     var cat = idx.menu.categorias.find(function (c) { return c.id === p.categoria; });
-    var partesBusqueda = [p.nombre, p.nombrePedido, p.descripcion, cat && cat.nombre];
+    var partesBusqueda = [p.nombre, p.nombrePedido, p.descripcion, cat && cat.nombre, cat && cat.grupo];
     // En los combinados también se busca por las variedades que se pueden elegir ("niguiri" → combinados).
     if (p.armable) T.variedadesCombo(C, idx, p).forEach(function (v) { partesBusqueda.push(v.nombre, v.tipo); });
     var textoBusqueda = normalizar(partesBusqueda.join(" "));

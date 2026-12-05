@@ -1,10 +1,10 @@
 {
   "categorias": [
     { "id": "appetizers", "nombre": "Appetizers" },
-    { "id": "rolls", "nombre": "Traditional Rolls", "subtitulo": "10 piezas" },
-    { "id": "rolls-especiales", "nombre": "Especial Rolls", "subtitulo": "10 piezas" },
-    { "id": "rolls-veggie", "nombre": "Veggie Rolls", "subtitulo": "10 piezas" },
-    { "id": "rolls-nuevos", "nombre": "Nuevas creaciones", "subtitulo": "10 piezas" },
+    { "id": "rolls", "grupo": "Rolls", "nombre": "Traditional Rolls", "subtitulo": "10 piezas" },
+    { "id": "rolls-especiales", "grupo": "Rolls", "nombre": "Especial Rolls", "subtitulo": "10 piezas" },
+    { "id": "rolls-veggie", "grupo": "Rolls", "nombre": "Veggie Rolls", "subtitulo": "10 piezas" },
+    { "id": "rolls-nuevos", "grupo": "Rolls", "nombre": "Nuevas creaciones", "subtitulo": "10 piezas" },
     { "id": "gohans", "nombre": "Gohan’s" },
     { "id": "combinados", "nombre": "Combinados" },
     { "id": "hamburguesas", "nombre": "Hamburguesas", "subtitulo": "Smasher Style", "nota": "Todas las variedades incluyen papas fritas." },
