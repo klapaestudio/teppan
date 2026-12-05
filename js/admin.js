@@ -6,6 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var token = sessionStorage.getItem("teppan-admin");
   var menu = null, version = null, puedeGuardar = true, cambios = false;
+  var guardados = new Set(); // ids que ya están en el servidor
 
   // Crea un elemento. Los textos van como texto plano, nunca como HTML.
   function el(tag, props) {
@@ -55,6 +56,7 @@
       version = d.version;
       puedeGuardar = d.puedeGuardar;
       cambios = false;
+      recordarGuardados(menu);
       $("login").hidden = true;
       $("panel").hidden = $("barra").hidden = false;
       $("panel-aviso").hidden = puedeGuardar;
@@ -166,12 +168,42 @@
   // El nombre del mensaje ("Hamburguesa X", "Burrito X") se completa al guardar.
   function completarNombresPedido() {
     menu.productos.forEach(function (p) {
-      if (p.nombrePedido || p.id.indexOf("plato-") !== 0) return;
+      if (!p.nombre || p.nombrePedido || p.id.indexOf("plato-") !== 0) return;
       var h = menu.productos.find(function (x) {
         return x !== p && x.categoria === p.categoria && x.nombrePedido && x.nombrePedido.endsWith(" " + x.nombre);
       });
       if (h) p.nombrePedido = h.nombrePedido.slice(0, -h.nombre.length) + p.nombre;
     });
+  }
+
+  // ---------- Datos incompletos ----------
+
+  function recordarGuardados(carta) {
+    guardados = new Set(carta.productos.concat(carta.variedadesCombinado).map(function (p) { return p.id; }));
+  }
+
+  // Un "+ Agregar" que quedó totalmente vacío no se manda (sigue en pantalla por si se completa).
+  function sinVacios() {
+    var conDatos = function (p) {
+      return guardados.has(p.id) || (p.nombre || "").trim() || (p.descripcion || "").trim() || p.precio > 0 ||
+        (p.variantes || []).some(function (v) { return v.precio > 0; });
+    };
+    return Object.assign({}, menu, {
+      productos: menu.productos.filter(conDatos),
+      variedadesCombinado: menu.variedadesCombinado.filter(conDatos)
+    });
+  }
+
+  // Avisa qué quedó a medias, sin frenar el guardado.
+  function pendientes(carta) {
+    var avisos = [];
+    carta.productos.concat(carta.variedadesCombinado).forEach(function (p) {
+      var esPieza = !!p.tipo;
+      var sinPrecio = !esPieza && (p.variantes || [p]).some(function (x) { return !(x.precio > 0); });
+      if (!(p.nombre || "").trim()) avisos.push("hay un plato sin nombre (no se muestra)");
+      else if (sinPrecio) avisos.push("falta precio en " + p.nombre + " (no se puede pedir)");
+    });
+    return avisos;
   }
 
   // ---------- Lista ----------
@@ -246,11 +278,14 @@
     completarNombresPedido();
     $("guardar").disabled = true;
     estado("Guardando…");
-    api("PUT", "menu", { menu: menu, version: version })
+    var carta = sinVacios();
+    api("PUT", "menu", { menu: carta, version: version })
       .then(function (d) {
         version = d.version;
         cambios = false;
-        estado("Guardado. Ya se ve en la carta.");
+        recordarGuardados(carta);
+        var avisos = pendientes(carta);
+        estado(avisos.length ? "Guardado. Ojo: " + avisos.join("; ") + "." : "Guardado. Ya se ve en la carta.");
       })
       .catch(function (err) {
         $("guardar").disabled = false;

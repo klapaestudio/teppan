@@ -33,6 +33,7 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   var $$ = T.formatPrecio;
+  var precioCarta = function (x) { return T.tienePrecio(x) ? $$(x.precio) : "A confirmar"; };
 
   function leer(clave) {
     try { var v = localStorage.getItem(clave); return v ? JSON.parse(v) : null; } catch (e) { return null; }
@@ -136,7 +137,7 @@
 
   function pintarCarta() {
     var cats = idx.menu.categorias.filter(function (c) {
-      return idx.menu.productos.some(function (p) { return p.categoria === c.id; });
+      return idx.menu.productos.some(function (p) { return p.categoria === c.id && T.tieneNombre(p); });
     });
 
     $("cats-list").innerHTML = cats.map(function (c, i) {
@@ -145,7 +146,7 @@
     }).join("");
 
     $("secciones").innerHTML = cats.map(function (c) {
-      var prods = idx.menu.productos.filter(function (p) { return p.categoria === c.id; });
+      var prods = idx.menu.productos.filter(function (p) { return p.categoria === c.id && T.tieneNombre(p); });
       var nota = "";
       if (c.id === C.categoriaAgregados && !C.permitirAgregadosSueltos) {
         nota = '<p class="seccion-nota">Se suman a cualquier ensalada desde la ensalada misma.</p>';
@@ -242,7 +243,7 @@
   }
 
   function variantesDisponibles(p) {
-    return (p.variantes || []).filter(function (v) { return v.disponible !== false; });
+    return (p.variantes || []).filter(function (v) { return v.disponible !== false && T.tienePrecio(v); });
   }
 
   function tarjeta(p) {
@@ -261,14 +262,15 @@
       var vSel = idx.variantes[sel] ? idx.variantes[sel].variante : null;
       tamanios = '<div class="tamanios" role="group" aria-label="Tamaño de ' + esc(p.nombre) + '">' +
         p.variantes.map(function (v) {
-          var off = v.disponible === false || !disponible;
+          var off = v.disponible === false || !T.tienePrecio(v) || !disponible;
           return '<button type="button" class="chip" data-action="tamanio-card" data-id="' + esc(p.id) + '" data-var="' + esc(v.id) + '"' +
             ' aria-pressed="' + (v.id === sel) + '"' + (off ? " disabled" : "") + ">" +
-            "<span>" + v.piezas + " pzs</span><small>" + $$(v.precio) + "</small></button>";
+            "<span>" + v.piezas + " pzs</span><small>" + precioCarta(v) + "</small></button>";
         }).join("") + "</div>";
-      precioHtml = '<span class="precio" id="precio-' + esc(p.id) + '">' + (vSel ? $$(vSel.precio) : "") + "</span>";
+      precioHtml = '<span class="precio" id="precio-' + esc(p.id) + '">' + (vSel ? precioCarta(vSel) : "") + "</span>";
     } else {
-      precioHtml = '<span class="precio">' + (esAgregado ? "+" : "") + $$(p.precio) + "</span>";
+      if (!T.tienePrecio(p)) pedible = false;
+      precioHtml = '<span class="precio">' + (esAgregado && T.tienePrecio(p) ? "+" : "") + precioCarta(p) + "</span>";
     }
 
     var cat0 = idx.menu.categorias.find(function (c) { return c.id === p.categoria; });
@@ -454,9 +456,9 @@
     if (p.variantes) {
       h += '<div class="bloque"><p class="bloque-titulo" id="lbl-tam">Tamaño</p><div class="tamanios" role="radiogroup" aria-labelledby="lbl-tam">' +
         p.variantes.map(function (v) {
-          var off = v.disponible === false;
+          var off = v.disponible === false || !T.tienePrecio(v);
           return '<button type="button" role="radio" class="chip" data-action="tamanio" data-var="' + esc(v.id) + '" aria-checked="' + (v.id === prod.varianteId) + '"' +
-            (off ? " disabled" : "") + "><span>" + v.piezas + " pzs</span><small>" + $$(v.precio) + "</small></button>";
+            (off ? " disabled" : "") + "><span>" + v.piezas + " pzs</span><small>" + precioCarta(v) + "</small></button>";
         }).join("") + "</div></div>";
     }
 

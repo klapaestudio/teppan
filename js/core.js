@@ -206,6 +206,15 @@
 
   // ---------- Carta ----------
 
+  // El panel deja guardar platos a medio cargar: sin nombre no se muestran, sin precio no se piden.
+  function tieneNombre(p) {
+    return String(p.nombre || "").trim() !== "";
+  }
+
+  function tienePrecio(x) {
+    return x.precio > 0;
+  }
+
   function indexarMenu(menu) {
     var productos = {};
     var variantes = {};
@@ -252,7 +261,7 @@
     });
     var permitidas = combinado && Array.isArray(combinado.variedades) ? combinado.variedades : null;
     return todas.filter(function (v) {
-      return v.disponible !== false && (!permitidas || permitidas.indexOf(v.id) > -1);
+      return tieneNombre(v) && v.disponible !== false && (!permitidas || permitidas.indexOf(v.id) > -1);
     });
   }
 
@@ -271,7 +280,7 @@
   function agregadosDisponibles(config, idx, producto) {
     var cat = producto ? categoriaAgregadosDe(config, producto) : config.categoriaAgregados;
     return idx.menu.productos.filter(function (p) {
-      return p.categoria === cat && p.disponible !== false;
+      return p.categoria === cat && p.disponible !== false && tieneNombre(p) && tienePrecio(p);
     });
   }
 
@@ -327,7 +336,7 @@
    */
   function resolverItem(config, idx, item) {
     var p = idx.productos[item.productoId];
-    if (!p || p.disponible === false) return { valido: false, motivo: "no disponible" };
+    if (!p || p.disponible === false || !tieneNombre(p)) return { valido: false, motivo: "no disponible" };
     if (categoriasAgregados(config).indexOf(p.categoria) > -1 && !config.permitirAgregadosSueltos) {
       return { valido: false, motivo: "no se puede pedir suelto" };
     }
@@ -339,13 +348,14 @@
 
     if (p.variantes && p.variantes.length) {
       var reg = idx.variantes[item.varianteId];
-      if (!reg || reg.producto.id !== p.id || reg.variante.disponible === false) {
+      if (!reg || reg.producto.id !== p.id || reg.variante.disponible === false || !tienePrecio(reg.variante)) {
         return { valido: false, motivo: "tamaño no disponible" };
       }
       variante = reg.variante;
       base = variante.precio;
       nombre += " " + variante.piezas + " pzs";
     } else {
+      if (!tienePrecio(p)) return { valido: false, motivo: "sin precio" };
       base = p.precio;
     }
 
@@ -360,7 +370,7 @@
     if (p.admiteAgregados && item.agregados && item.agregados.length) {
       for (var i = 0; i < item.agregados.length; i++) {
         var a = idx.productos[item.agregados[i]];
-        if (!a || a.disponible === false || a.categoria !== categoriaAgregadosDe(config, p)) {
+        if (!a || a.disponible === false || !tienePrecio(a) || a.categoria !== categoriaAgregadosDe(config, p)) {
           return { valido: false, motivo: "agregado no disponible" };
         }
         extras += a.precio;
@@ -532,6 +542,8 @@
   return {
     DIAS_NOMBRE: DIAS_NOMBRE,
     formatPrecio: formatPrecio,
+    tieneNombre: tieneNombre,
+    tienePrecio: tienePrecio,
     minutosAHora: minutosAHora,
     ahoraEnZona: ahoraEnZona,
     horarioDelDia: horarioDelDia,

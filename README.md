@@ -86,7 +86,7 @@ Cada `git push` vuelve a deployar. Para cambiar un precio, editás `menu.json` (
 
 ### Panel de los dueños
 
-El ícono de usuario arriba a la derecha abre `admin.html`, donde se crean y editan platos, descripciones, precios y se pausa lo que no hay. No borra platos. Para activarlo en Railway:
+El ícono de usuario arriba a la derecha abre `admin.html`, donde se crean y editan platos, descripciones, precios y se pausa lo que no hay. No borra platos. Guarda aunque falten datos: un plato sin precio se ve como "A confirmar" y no se puede pedir, uno sin nombre no se muestra, y un "+ Agregar" que quedó vacío se ignora. Para activarlo en Railway:
 
 1. En el servicio, **Variables**: agregá `ADMIN_PASSWORD` con la contraseña. El usuario es `ADMIN-TEPPAN` (se puede cambiar con `ADMIN_USER`). **No escribas la contraseña en ningún archivo del repo.**
 2. Agregá un **Volume** al servicio (por ejemplo, montado en `/data`). Sin Volume el panel no deja guardar, porque los cambios se perderían en el próximo deploy.

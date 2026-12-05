@@ -221,6 +221,13 @@ test("encodeURIComponent ida y vuelta (tildes, ñ, emojis, saltos de línea)", (
     assert.strictEqual(decodeURIComponent(link.split("?text=")[1]), m);
   }
 });
+test("plato sin precio o sin nombre no se puede pedir", () => {
+  for (const cambio of [{ precio: 0 }, { precio: undefined }, { nombre: "" }]) {
+    const carta = JSON.parse(JSON.stringify(menu));
+    Object.assign(carta.productos.find((p) => p.id === "classic"), cambio);
+    assert.strictEqual(T.resolverItem(C, T.indexarMenu(carta), { productoId: "classic", cantidad: 1 }).valido, false);
+  }
+});
 
 console.log("\n" + ok + " tests OK" + (process.exitCode ? " — HAY FALLAS" : ""));
 

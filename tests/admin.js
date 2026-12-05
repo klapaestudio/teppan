@@ -47,6 +47,13 @@ const { crearServidor } = require("../server");
     assert.ok(publica.productos.some((p) => p.id === "plato-nuevo"));
     assert.strictEqual((await guardar(bien, version)).estado, 409);
 
+    // Con datos faltantes se guarda igual.
+    const incompleta = JSON.parse(JSON.stringify(bien));
+    incompleta.productos.push({ id: "plato-a-medias", categoria: "rolls", nombre: "", descripcion: "", precio: 0, disponible: true });
+    incompleta.productos.push({ id: "plato-sin-precio", categoria: "rolls", nombre: "SPF", descripcion: "", precio: 0, disponible: true });
+    const actual = (await pedir("/api/admin/menu")).datos.version;
+    assert.strictEqual((await guardar(incompleta, actual)).estado, 200);
+
     for (let i = 0; i < 10; i++) await login("mala");
     assert.strictEqual((await login("clave-de-prueba")).estado, 429);
 
